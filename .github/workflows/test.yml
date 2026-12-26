@@ -1,0 +1,19 @@
+name: test
+on: [push, pull_request]
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGOPTIONS: -c search_path=kutuphane,public
+    steps:
+      - uses: actions/checkout@v4
+      - run: for f in 01_sema.sql 02_ornek_veri.sql sorgular/*.sql tests/kurallar.sql; do psql -v ON_ERROR_STOP=1 -f "$f"; done
